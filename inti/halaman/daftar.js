@@ -59,11 +59,11 @@ Situs.halaman('daftar', async (ctx, isi) => {
         galatSetuju.hidden = true;
         let ok = true;
         if (nama.input.value.trim().length < 2) {
-          nama.galat(t('daftar.nama'));
+          nama.galat(t('daftar.galat_nama'));
           ok = false;
         }
         if (!email.input.checkValidity() || !email.input.value.trim()) {
-          email.galat(t('daftar.email'));
+          email.galat(t('daftar.galat_email'));
           ok = false;
         }
         if (sandi.input.value.length < 8) {
@@ -82,13 +82,21 @@ Situs.halaman('daftar', async (ctx, isi) => {
         if (!ok) return;
         const pulih = Situs.sibuk(tombol);
         try {
-          await toko.auth.register({
+          const isian = {
             name: nama.input.value.trim(),
             email: email.input.value.trim(),
             password: sandi.input.value,
             referral: ref || undefined,
             source: dari || undefined,
-          });
+          };
+          try {
+            await toko.auth.register(isian);
+          } catch (err) {
+            // Jawaban hilang (server lambat/jaringan putus) padahal akun mungkin sudah dibuat:
+            // daftar ulang dengan sandi sama dijawab sesi oleh server (bukan "email sudah terdaftar").
+            if (!err || (err.code !== 'timeout' && err.code !== 'network_error')) throw err;
+            await toko.auth.register(isian);
+          }
           sessionStorage.removeItem('toko-ref');
           sessionStorage.removeItem('toko-dari');
           location.replace(tautan('verifikasi/'));

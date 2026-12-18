@@ -543,20 +543,29 @@
       return;
     }
 
+    // Data toko terakhir disimpan di perangkat: bila server lambat/putus sesaat, merek (nama, logo, warna)
+    // tetap tampil dari salinan ini, bukan tampilan polos tanpa nama.
+    const kunciStore = `toko:store:${cfg.apiUrl || ''}|${String(cfg.publishableKey || '').slice(0, 24)}`;
     try {
       ctx.store = await toko.store.get();
+      simpanStore(kunciStore, ctx.store);
     } catch (e) {
-      ctx.galatToko = e;
-      ctx.store = { name: '', features: {}, contact: {} };
+      const salinan = galatSementara(e) ? bacaStore(kunciStore) : null;
+      if (salinan) ctx.store = salinan;
+      else {
+        ctx.galatToko = e;
+        ctx.store = { name: '', features: {}, contact: {} };
+      }
     }
     terapkanWarna(ctx.store.color);
 
     // Judul tab: "<halaman> · <toko>"
     const kunciMeta = body.dataset.meta;
     if (ctx.store.name) {
-      document.title = kunciMeta
-        ? `${t(`meta.${kunciMeta}`, { toko: ctx.store.name })} · ${ctx.store.name}`
-        : ctx.store.name;
+      // Beranda: "<toko> · <tagline>" (sama dengan starter Next), halaman lain "<halaman> · <toko>".
+      if (kunciMeta === 'beranda' || !kunciMeta) {
+        document.title = ctx.store.tagline ? `${ctx.store.name} · ${ctx.store.tagline}` : ctx.store.name;
+      } else document.title = `${t(`meta.${kunciMeta}`, { toko: ctx.store.name })} · ${ctx.store.name}`;
       if (ctx.store.logo_url && urlAman(ctx.store.logo_url)) {
         const ikonTab = document.querySelector('link[rel="icon"]');
         if (ikonTab) ikonTab.href = ctx.store.logo_url;
@@ -632,6 +641,25 @@
     );
   }
 
+  const UMUR_STORE = 7 * 24 * 3600 * 1000;
+  function simpanStore(kunci, store) {
+    try {
+      localStorage.setItem(kunci, JSON.stringify({ w: Date.now(), s: store }));
+    } catch {}
+  }
+  function bacaStore(kunci) {
+    try {
+      const d = JSON.parse(localStorage.getItem(kunci) || 'null');
+      return d?.s?.name && Date.now() - d.w < UMUR_STORE ? d.s : null;
+    } catch {
+      return null;
+    }
+  }
+  /** Galat yang kemungkinan sesaat (jaringan, waktu habis, server 5xx), bukan salah pasang (origin/kunci). */
+  function galatSementara(e) {
+    return !!e && (e.code === 'timeout' || e.code === 'network_error' || (e.status || 0) >= 500);
+  }
+
   function bannerGalat(e) {
     const asal = location.origin;
     let teks = [Galat.pesan(e)];
@@ -643,7 +671,19 @@
     return h(
       'div',
       { class: 'banner banner-galat', role: 'alert' },
-      h('div', { class: 'wadah' }, ikon('peringatan', 'ikon-kecil'), h('span', null, teks)),
+      h(
+        'div',
+        { class: 'wadah' },
+        ikon('peringatan', 'ikon-kecil'),
+        h('span', null, teks),
+        galatSementara(e)
+          ? h(
+              'button',
+              { type: 'button', class: 'tombol tombol-kecil', onclick: () => location.reload() },
+              t('umum.coba_lagi'),
+            )
+          : null,
+      ),
     );
   }
 

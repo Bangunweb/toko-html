@@ -154,6 +154,7 @@ window.TEKS_BAWAAN = {
     cari: 'Cari model',
     kosong: 'Tidak ada model yang cocok.',
     jumlah: '{n} model',
+    tampilkan_semua: 'Tampilkan semua ({n} model)',
   },
   masuk: {
     judul: 'Masuk',
@@ -185,6 +186,8 @@ window.TEKS_BAWAAN = {
     galat_ulang: 'Kedua sandi tidak sama.',
     galat_setuju: 'Centang persetujuan dulu.',
     galat_sandi: 'Sandi minimal 8 karakter.',
+    galat_nama: 'Isi nama Anda, minimal 2 huruf.',
+    galat_email: 'Email belum benar. Contoh: nama@gmail.com',
     diundang: 'Anda diundang dengan kode {kode}.',
   },
   lupa: {
@@ -265,6 +268,7 @@ window.TEKS_BAWAAN = {
     total: 'Total bayar',
     diterima: 'Saldo diterima',
     bayar: 'Bayar dengan QRIS',
+    bayar_singkat: 'Bayar',
     belum_pilih: 'Pilih paket atau isi nominal dulu.',
     biaya_bebas: 'Biaya QRIS dihitung saat tagihan dibuat.',
   },
@@ -412,6 +416,8 @@ window.TEKS_BAWAAN = {
     diperbarui: 'Terakhir diperbarui: {tanggal}',
     tanggal: '18 Desember 2026',
     kontak: 'Pertanyaan tentang halaman ini? Hubungi kami:',
+    // Pengganti {toko} bila nama toko belum termuat (mis. server lambat).
+    toko_kosong: 'kami',
     syarat: [
       {
         judul: 'Layanan',
